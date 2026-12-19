@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>لوحة تحكم منظومة الري Hunter ACC2 — العرض التفاعلي v6 (تعديل مباشر + تصدير)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --navy-2: #1e3a5f;
+    --slate: #475569;
+    --muted: #64748b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --safe-bg: #dcfce7;
+    --safe-fg: #166534;
+    --warn-bg: #fef3c7;
+    --warn-fg: #92400e;
+    --err-bg: #fee2e2;
+    --err-fg: #991b1b;
+    --accent: #0284c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: #0f172a;
+    line-height: 1.5;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff;
+    padding: 20px 24px;
+    border-bottom: 4px solid #0284c7;
+  }
+  .header-inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+  }
+  .header h1 { margin: 0 0 4px; font-size: 22px; }
+  .header p { margin: 0; color: #cbd5e1; font-size: 13px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge-lim {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .container { max-width: 1380px; margin: 18px auto; padding: 0 16px 44px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .kpi .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 20px; font-weight: 800; color: var(--navy-2); margin-top: 4px; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+  .ctrl { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl label { font-size: 12px; color: var(--slate); font-weight: 600; }
+  .ctrl input, .ctrl select {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-primary { background: var(--navy-2); color: #fff; }
+  .btn-primary:hover { background: var(--navy); }
+  .btn-soft { background: #e2e8f0; color: #0f172a; }
+  .btn-soft:hover { background: #cbd5e1; }
+  .btn-edit { background: #fef9c3; color: #854d0e; border: 1px solid #facc15; padding: 5px 10px; font-size: 12px; }
+  .btn-edit:hover { background: #fef08a; }
+  .btn-export { background: #0284c7; color: #fff; }
+  .btn-export:hover { background: #0369a1; }
+  .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .gantt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
+  .gantt-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    background: #f8fafc;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.15s;
+  }
+  .gantt-item.active {
+    background: var(--navy-2);
+    color: #fff;
+    border-color: var(--navy);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(30,58,95,0.22);
+  }
+  .gantt-item .p-name { font-weight: 800; font-size: 13px; }
+  .gantt-item .p-time { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+  .gantt-item .p-meta { font-size: 11px; margin-top: 4px; font-weight: 600; }
+  .prog-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .pill.dark { background: var(--navy-2); color: #fff; }
+  .pill.safe { background: var(--safe-bg); color: var(--safe-fg); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .pill.err { background: var(--err-bg); color: var(--err-fg); }
+  .prog-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .pm {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #f8fafc;
+  }
+  .pm .k { font-size: 12px; color: var(--muted); }
+  .pm .v { font-size: 18px; font-weight: 800; color: var(--navy-2); margin-top: 2px; }
+  .alert-box {
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .alert-safe { background: var(--safe-bg); color: var(--safe-fg); border: 1px solid #86efac; }
+  .alert-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid #fcd34d; }
+  .alert-err { background: var(--err-bg); color: var(--err-fg); border: 1px solid #fca5a5; }
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: center; }
+  th { background: var(--navy-2); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.solo-over td { background: #fef3c7 !important; }
+  .edited-tag { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 700; margin-right: 4px; }
+  .src-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .src-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .src-name { font-weight: 800; color: var(--navy); font-size: 14px; }
+  .bar-bg { width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .bar-fill { height: 100%; background: #16a34a; border-radius: 999px; }
+  .bar-fill.over { background: #dc2626; }
+  .hm-row-active td { outline: 2px solid var(--accent); background: #e0f2fe !important; font-weight: 700; }
+  .hm-err { background: #fee2e2 !important; color: #991b1b; font-weight: 800; }
+  .footer-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <h1>لوحة تحكم منظومة الري Hunter ACC2 — المرجع الموحّد (v6 — بعد تعديل L30 #44)</h1>
+      <p>94 محبساً • 12 بلوكاً • 11 برنامجاً • تعديل مباشر لتصرفات المحابس + حفظ محلي + تصدير JSON/CSV للإكسيل</p>
+    </div>
+    <div class="badges">
+      <div class="badge-lim">حد الخط الرئيسي: 81.40 م³/س</div>
+      <div class="badge-lim">حد 75 مم: 19.50 م³/س</div>
+      <div class="badge-lim">حد 50 مم: 8.67 م³/س</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- KPI + Scenario Calculator -->
+  <div class="card">
+    <div class="card-title">
+      <span>المؤشرات العامة وحاسبة السيناريوهات</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="pill warn" id="editsCounterPill">0 تعديلات محفوظة</span>
+        <span class="pill dark" id="syncBadge">متزامن مع شيت v5</span>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">إجمالي المحابس</div><div class="val">94</div></div>
+      <div class="kpi"><div class="lbl">إجمالي التصرف (م³/س)</div><div class="val" id="kpiTotalFlow">930.48</div></div>
+      <div class="kpi"><div class="lbl">المياه اليومية (م³/يوم)</div><div class="val" id="kpiDaily">155.08</div></div>
+      <div class="kpi"><div class="lbl">المياه الأسبوعية (م³/أسبوع)</div><div class="val" id="kpiWeekly">1085.56</div></div>
+      <div class="kpi"><div class="lbl">المياه الشهرية (م³/30 يوم)</div><div class="val" id="kpiMonthly">4652.40</div></div>
+      <div class="kpi"><div class="lbl">فترة التشغيل</div><div class="val" id="kpiWindow">08:30 ص - 10:50 ص</div></div>
+    </div>
+    <div class="controls">
+      <div class="ctrl">
+        <label>وقت البدء</label>
+        <input type="time" id="startTimeInput" value="08:30" />
+      </div>
+      <div class="ctrl">
+        <label>مدة التشغيل (دقيقة)</label>
+        <input type="number" id="runMinInput" value="10" min="1" max="120" style="width:90px" />
+      </div>
+      <div class="ctrl">
+        <label>الفاصل بين البرامج (دقيقة)</label>
+        <input type="number" id="gapMinInput" value="3" min="0" max="60" style="width:90px" />
+      </div>
+      <div class="ctrl">
+        <label>اختيار البرنامج</label>
+        <select id="progSelect"></select>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="playBtn">▶ تشغيل المحاكاة</button>
+        <button class="btn-soft" id="prevBtn">السابق</button>
+        <button class="btn-soft" id="nextBtn">التالي</button>
+        <button class="btn-export" id="exportJsonBtn">تصدير JSON</button>
+        <button class="btn-export" id="exportCsvBtn">تصدير CSV (للعمود L)</button>
+        <button class="btn-danger" id="restoreFlowsBtn">استعادة الأصلي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gantt Strip -->
+  <div class="card">
+    <div class="card-title"><span>المخطط الزمني المتسلسل للبرامج (انقر على أي برنامج للمعاينة)</span></div>
+    <div class="gantt-list" id="ganttList"></div>
+  </div>
+
+  <!-- Unified Program Card -->
+  <div class="card">
+    <div class="card-title">
+      <span>بطاقة البرنامج الموحدة والتحليل الفوري</span>
+      <span id="progStatusPill" class="pill safe">SAFE</span>
+    </div>
+    <div class="prog-pills" id="progHeaderPills"></div>
+    <div class="prog-metrics" id="progMetrics"></div>
+    <div id="progAlertBox" class="alert-box alert-safe"></div>
+  </div>
+
+  <!-- Valves & Sources Flow Map -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span>محابس البرنامج النشط (اضغط «تعديل» لتغيير التصرف فوراً)</span></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>البلوك</th>
+              <th>المحبس</th>
+              <th>الديكور</th>
+              <th>الخط الرئيسي</th>
+              <th>المصدر الفرعي</th>
+              <th>القطر</th>
+              <th>التصرف (م³/س)</th>
+              <th>تعديل</th>
+            </tr>
+          </thead>
+          <tbody id="valvesTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>خريطة المصادر الفرعية وحدود الأقطار (محسوبة حياً من نفس البرنامج)</span></div>
+      <div id="sourcesList"></div>
+    </div>
+  </div>
+
+  <!-- 7 Main Lines Heatmap -->
+  <div class="card">
+    <div class="card-title"><span>مصفوفة أحمال الخطوط الرئيسية السبعة عبر البرامج (الحد = 81.40 م³/س)</span></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>البرنامج</th>
+            <th>اللجون</th>
+            <th>سلم البحر</th>
+            <th>شارع 14</th>
+            <th>شارع 13</th>
+            <th>شارع 12</th>
+            <th>شارع 11</th>
+            <th>السور</th>
+            <th>أعلى حمل</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="heatmapTbody"></tbody>
+      </table>
+    </div>
+    <div class="footer-note">التعديلات تُحفظ تلقائياً في متصفحك (localStorage). استخدم «تصدير CSV (للعمود L)» لنسخ التعديلات بسهولة إلى شيت الإكسيل المرجعي.</div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_PROGRAMS = [{"prog_no": 1, "name": "Program 1", "start_min": 510, "end_min": 520, "start_label": "08:30 ص", "end_label": "08:40 ص", "valve_count": 14, "total_flow": 165.62, "water_cycle": 27.6, "max_line_flow": 54.59, "line_safe": true, "blocks": [{"block_no": 1, "block_code": "Block 01", "valve_count": 8, "flow": 147.32, "valves": [{"name": "G182", "ctrl": 25, "line": "شارع 13", "source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 20.93, "orig_flow": 20.93, "solo_exceeds": true}, {"name": "G171", "ctrl": 36, "line": "شارع 12", "source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "flow": 18.86, "orig_flow": 18.86, "solo_exceeds": false}, {"name": "DR", "ctrl": 17, "line": "شارع 14", "source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 18.64, "orig_flow": 18.64, "solo_exceeds": false}, {"name": "G169", "ctrl": 32, "line": "شارع 12", "source": "شارع 12 غربي 75", "pipe_mm": 75, "limit": 19.5, "flow": 18.07, "orig_flow": 18.07, "solo_exceeds": false}, {"name": "G174", "ctrl": 45, "line": "شارع 11", "source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "flow": 18.0, "orig_flow": 18.0, "solo_exceeds": false}, {"name": "L79", "ctrl": 74, "line": "اللجون", "source": "75 اللجون الاول", "pipe_mm": 75, "limit": 19.5, "flow": 17.8, "orig_flow": 17.8, "solo_exceeds": false}, {"name": "G172", "ctrl": 40, "line": "شارع 12", "source": "شارع 12 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 17.66, "orig_flow": 17.66, "solo_exceeds": false}, {"name": "DR", "ctrl": 77, "line": "اللجون", "source": "75سلم اللجون", "pipe_mm": 75, "limit": 19.5, "flow": 17.36, "orig_flow": 17.36, "solo_exceeds": false}]}, {"block_no": 12, "block_code": "Block 12", "valve_count": 6, "flow": 18.3, "valves": [{"name": "RH", "ctrl": 57, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 3.5, "orig_flow": 3.5, "solo_exceeds": false}, {"name": "RH", "ctrl": 69, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 3.5, "orig_flow": 3.5, "solo_exceeds": false}, {"name": "T5", "ctrl": 67, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 3.24, "orig_flow": 3.24, "solo_exceeds": false}, {"name": "E16", "ctrl": 11, "line": "شارع 14", "source": "شارع 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "flow": 3.12, "orig_flow": 3.12, "solo_exceeds": false}, {"name": "T29", "ctrl": 5, "line": "السور", "source": "غربي امام 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 3.07, "orig_flow": 3.07, "solo_exceeds": false}, {"name": "T", "ctrl": 88, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 1.87, "orig_flow": 1.87, "solo_exceeds": false}]}], "sources": [{"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 20.93, "exceeds": true}, {"source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 18.86, "exceeds": false}, {"source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 18.64, "exceeds": false}, {"source": "شارع 12 غربي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 18.07, "exceeds": false}, {"source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 18.0, "exceeds": false}, {"source": "75 اللجون الاول", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 17.8, "exceeds": false}, {"source": "شارع 12 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 17.66, "exceeds": false}, {"source": "75سلم اللجون", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 17.36, "exceeds": false}, {"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 3, "flow": 10.24, "exceeds": false}, {"source": "شارع 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 3.12, "exceeds": false}, {"source": "غربي امام 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 3.07, "exceeds": false}, {"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 1.87, "exceeds": false}], "lines": {"اللجون": 45.4, "سلم البحر": 1.87, "شارع 14": 21.76, "شارع 13": 20.93, "شارع 12": 54.59, "شارع 11": 18.0, "السور": 3.07}, "solo_alerts": [{"name": "G182", "ctrl": 25, "source": "شارع 13ممر 14 75", "flow": 20.93, "limit": 19.5}], "src_alerts": [{"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 20.93, "exceeds": true}]}, {"prog_no": 2, "name": "Program 2", "start_min": 523, "end_min": 533, "start_label": "08:43 ص", "end_label": "08:53 ص", "valve_count": 8, "total_flow": 132.9, "water_cycle": 22.15, "max_line_flow": 34.0, "line_safe": true, "blocks": [{"block_no": 2, "block_code": "Block 02", "valve_count": 8, "flow": 132.9, "valves": [{"name": "G181", "ctrl": 27, "line": "شارع 13", "source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 20.53, "orig_flow": 20.53, "solo_exceeds": true}, {"name": "L78", "ctrl": 75, "line": "اللجون", "source": "75 اللجون الاول", "pipe_mm": 75, "limit": 19.5, "flow": 17.5, "orig_flow": 17.5, "solo_exceeds": false}, {"name": "DR40", "ctrl": 83, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 17.35, "orig_flow": 17.35, "solo_exceeds": false}, {"name": "DR", "ctrl": 94, "line": "سلم البحر", "source": "75 اخر شارع البحر", "pipe_mm": 75, "limit": 19.5, "flow": 16.59, "orig_flow": 16.59, "solo_exceeds": false}, {"name": "L89", "ctrl": 52, "line": "اللجون", "source": "اللجون التالت 75", "pipe_mm": 75, "limit": 19.5, "flow": 16.5, "orig_flow": 16.5, "solo_exceeds": false}, {"name": "G175", "ctrl": 46, "line": "شارع 11", "source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "flow": 15.55, "orig_flow": 15.55, "solo_exceeds": false}, {"name": "L308", "ctrl": 41, "line": "شارع 12", "source": "شارع 12 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 14.85, "orig_flow": 14.85, "solo_exceeds": false}, {"name": "G170*", "ctrl": 35, "line": "شارع 12", "source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "flow": 14.03, "orig_flow": 14.03, "solo_exceeds": false}]}], "sources": [{"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 20.53, "exceeds": true}, {"source": "75 اللجون الاول", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 17.5, "exceeds": false}, {"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 17.35, "exceeds": false}, {"source": "75 اخر شارع البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 16.59, "exceeds": false}, {"source": "اللجون التالت 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 16.5, "exceeds": false}, {"source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 15.55, "exceeds": false}, {"source": "شارع 12 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 14.85, "exceeds": false}, {"source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 14.03, "exceeds": false}], "lines": {"اللجون": 34.0, "سلم البحر": 33.94, "شارع 14": 0.0, "شارع 13": 20.53, "شارع 12": 28.88, "شارع 11": 15.55, "السور": 0.0}, "solo_alerts": [{"name": "G181", "ctrl": 27, "source": "شارع 13ممر 14 75", "flow": 20.53, "limit": 19.5}], "src_alerts": [{"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 20.53, "exceeds": true}]}, {"prog_no": 3, "name": "Program 3", "start_min": 536, "end_min": 546, "start_label": "08:56 ص", "end_label": "09:06 ص", "valve_count": 8, "total_flow": 111.31, "water_cycle": 18.55, "max_line_flow": 40.96, "line_safe": true, "blocks": [{"block_no": 3, "block_code": "Block 03", "valve_count": 8, "flow": 111.31, "valves": [{"name": "DR41", "ctrl": 85, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 17.19, "orig_flow": 17.19, "solo_exceeds": false}, {"name": "L91", "ctrl": 51, "line": "اللجون", "source": "اللجون التالت 75", "pipe_mm": 75, "limit": 19.5, "flow": 15.6, "orig_flow": 15.6, "solo_exceeds": false}, {"name": "DR184", "ctrl": 15, "line": "شارع 14", "source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 13.7, "orig_flow": 13.7, "solo_exceeds": false}, {"name": "G176", "ctrl": 48, "line": "شارع 11", "source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "flow": 13.63, "orig_flow": 13.63, "solo_exceeds": false}, {"name": "DR", "ctrl": 68, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 13.0, "orig_flow": 13.0, "solo_exceeds": false}, {"name": "G193", "ctrl": 42, "line": "شارع 12", "source": "شارع 12 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 13.0, "orig_flow": 13.0, "solo_exceeds": false}, {"name": "G191", "ctrl": 22, "line": "شارع 13", "source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 12.83, "orig_flow": 12.83, "solo_exceeds": false}, {"name": "T", "ctrl": 78, "line": "اللجون", "source": "75سلم اللجون", "pipe_mm": 75, "limit": 19.5, "flow": 12.36, "orig_flow": 12.36, "solo_exceeds": false}]}], "sources": [{"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 17.19, "exceeds": false}, {"source": "اللجون التالت 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 15.6, "exceeds": false}, {"source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 13.7, "exceeds": false}, {"source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 13.63, "exceeds": false}, {"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 13.0, "exceeds": false}, {"source": "شارع 12 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 13.0, "exceeds": false}, {"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 12.83, "exceeds": false}, {"source": "75سلم اللجون", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 12.36, "exceeds": false}], "lines": {"اللجون": 40.96, "سلم البحر": 17.19, "شارع 14": 13.7, "شارع 13": 12.83, "شارع 12": 13.0, "شارع 11": 13.63, "السور": 0.0}, "solo_alerts": [], "src_alerts": []}, {"prog_no": 4, "name": "Program 4", "start_min": 549, "end_min": 559, "start_label": "09:09 ص", "end_label": "09:19 ص", "valve_count": 8, "total_flow": 91.72, "water_cycle": 15.29, "max_line_flow": 23.76, "line_safe": true, "blocks": [{"block_no": 4, "block_code": "Block 04", "valve_count": 8, "flow": 91.72, "valves": [{"name": "G 191*", "ctrl": 21, "line": "شارع 13", "source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 12.83, "orig_flow": 12.83, "solo_exceeds": false}, {"name": "RH", "ctrl": 60, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 12.5, "orig_flow": 12.5, "solo_exceeds": false}, {"name": "GR", "ctrl": 92, "line": "سلم البحر", "source": "75 اخر شارع البحر", "pipe_mm": 75, "limit": 19.5, "flow": 12.36, "orig_flow": 12.36, "solo_exceeds": false}, {"name": "SP45", "ctrl": 87, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 11.4, "orig_flow": 11.4, "solo_exceeds": false}, {"name": "G177", "ctrl": 49, "line": "شارع 11", "source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "flow": 11.25, "orig_flow": 11.25, "solo_exceeds": false}, {"name": "DR47", "ctrl": 16, "line": "شارع 14", "source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 11.17, "orig_flow": 11.17, "solo_exceeds": false}, {"name": "G 170", "ctrl": 33, "line": "شارع 12", "source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "flow": 10.61, "orig_flow": 10.61, "solo_exceeds": false}, {"name": "G157", "ctrl": 54, "line": "اللجون", "source": "اللجون التالت 75", "pipe_mm": 75, "limit": 19.5, "flow": 9.6, "orig_flow": 9.6, "solo_exceeds": false}]}], "sources": [{"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 12.83, "exceeds": false}, {"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 12.5, "exceeds": false}, {"source": "75 اخر شارع البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 12.36, "exceeds": false}, {"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 11.4, "exceeds": false}, {"source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 11.25, "exceeds": false}, {"source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 11.17, "exceeds": false}, {"source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 10.61, "exceeds": false}, {"source": "اللجون التالت 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 9.6, "exceeds": false}], "lines": {"اللجون": 22.1, "سلم البحر": 23.76, "شارع 14": 11.17, "شارع 13": 12.83, "شارع 12": 10.61, "شارع 11": 11.25, "السور": 0.0}, "solo_alerts": [], "src_alerts": []}, {"prog_no": 5, "name": "Program 5", "start_min": 562, "end_min": 572, "start_label": "09:22 ص", "end_label": "09:32 ص", "valve_count": 8, "total_flow": 80.66, "water_cycle": 13.44, "max_line_flow": 38.9, "line_safe": true, "blocks": [{"block_no": 5, "block_code": "Block 05", "valve_count": 8, "flow": 80.66, "valves": [{"name": "RH", "ctrl": 71, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 12.5, "orig_flow": 12.5, "solo_exceeds": false}, {"name": "SP47", "ctrl": 86, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 11.4, "orig_flow": 11.4, "solo_exceeds": false}, {"name": "L324", "ctrl": 26, "line": "شارع 13", "source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 11.16, "orig_flow": 11.16, "solo_exceeds": false}, {"name": "SP34", "ctrl": 13, "line": "شارع 14", "source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 10.74, "orig_flow": 10.74, "solo_exceeds": false}, {"name": "G149", "ctrl": 73, "line": "اللجون", "source": "75 اللجون الاول", "pipe_mm": 75, "limit": 19.5, "flow": 9.1, "orig_flow": 9.1, "solo_exceeds": false}, {"name": "RH", "ctrl": 53, "line": "اللجون", "source": "اللجون التالت 75", "pipe_mm": 75, "limit": 19.5, "flow": 8.8, "orig_flow": 8.8, "solo_exceeds": false}, {"name": "RH", "ctrl": 55, "line": "اللجون", "source": "اللجون التالت 75", "pipe_mm": 75, "limit": 19.5, "flow": 8.5, "orig_flow": 8.5, "solo_exceeds": false}, {"name": "L301", "ctrl": 31, "line": "شارع 12", "source": "شارع 12 غربي 75", "pipe_mm": 75, "limit": 19.5, "flow": 8.46, "orig_flow": 8.46, "solo_exceeds": false}]}], "sources": [{"source": "اللجون التالت 75", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 17.3, "exceeds": false}, {"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 12.5, "exceeds": false}, {"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 11.4, "exceeds": false}, {"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 11.16, "exceeds": false}, {"source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 10.74, "exceeds": false}, {"source": "75 اللجون الاول", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 9.1, "exceeds": false}, {"source": "شارع 12 غربي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 8.46, "exceeds": false}], "lines": {"اللجون": 38.9, "سلم البحر": 11.4, "شارع 14": 10.74, "شارع 13": 11.16, "شارع 12": 8.46, "شارع 11": 0.0, "السور": 0.0}, "solo_alerts": [], "src_alerts": []}, {"prog_no": 6, "name": "Program 6", "start_min": 575, "end_min": 585, "start_label": "09:35 ص", "end_label": "09:45 ص", "valve_count": 8, "total_flow": 74.33, "water_cycle": 12.39, "max_line_flow": 34.93, "line_safe": true, "blocks": [{"block_no": 6, "block_code": "Block 06", "valve_count": 8, "flow": 74.33, "valves": [{"name": "L85", "ctrl": 59, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 12.5, "orig_flow": 12.5, "solo_exceeds": false}, {"name": "SP46", "ctrl": 82, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 11.4, "orig_flow": 11.4, "solo_exceeds": false}, {"name": "L323", "ctrl": 23, "line": "شارع 13", "source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 11.1, "orig_flow": 11.1, "solo_exceeds": false}, {"name": "G180*", "ctrl": 29, "line": "شارع 13", "source": "شارع 13 غربي 50", "pipe_mm": 50, "limit": 8.67, "flow": 8.11, "orig_flow": 8.11, "solo_exceeds": false}, {"name": "G173", "ctrl": 38, "line": "شارع 13", "source": "75 امام 30 شارع 13", "pipe_mm": 75, "limit": 19.5, "flow": 8.0, "orig_flow": 8.0, "solo_exceeds": false}, {"name": "DR128", "ctrl": 9, "line": "شارع 14", "source": "شارع 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "flow": 7.77, "orig_flow": 7.77, "solo_exceeds": false}, {"name": "SP10", "ctrl": 6, "line": "شارع 14", "source": "كلوه 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "flow": 7.73, "orig_flow": 7.73, "solo_exceeds": false}, {"name": "L304", "ctrl": 19, "line": "شارع 13", "source": "كلوه 13 شرقي 50", "pipe_mm": 50, "limit": 8.67, "flow": 7.72, "orig_flow": 7.72, "solo_exceeds": false}]}], "sources": [{"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 12.5, "exceeds": false}, {"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 11.4, "exceeds": false}, {"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 11.1, "exceeds": false}, {"source": "شارع 13 غربي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 8.11, "exceeds": false}, {"source": "75 امام 30 شارع 13", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 8.0, "exceeds": false}, {"source": "شارع 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 7.77, "exceeds": false}, {"source": "كلوه 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 7.73, "exceeds": false}, {"source": "كلوه 13 شرقي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 7.72, "exceeds": false}], "lines": {"اللجون": 12.5, "سلم البحر": 11.4, "شارع 14": 15.5, "شارع 13": 34.93, "شارع 12": 0.0, "شارع 11": 0.0, "السور": 0.0}, "solo_alerts": [], "src_alerts": []}, {"prog_no": 7, "name": "Program 7", "start_min": 588, "end_min": 598, "start_label": "09:48 ص", "end_label": "09:58 ص", "valve_count": 8, "total_flow": 67.96, "water_cycle": 11.33, "max_line_flow": 18.93, "line_safe": true, "blocks": [{"block_no": 7, "block_code": "Block 07", "valve_count": 8, "flow": 67.96, "valves": [{"name": "L83", "ctrl": 66, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 12.13, "orig_flow": 12.13, "solo_exceeds": false}, {"name": "SP47", "ctrl": 81, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 11.4, "orig_flow": 11.4, "solo_exceeds": false}, {"name": "T-9", "ctrl": 24, "line": "شارع 13", "source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 7.6, "orig_flow": 7.6, "solo_exceeds": false}, {"name": "G 180", "ctrl": 28, "line": "شارع 13", "source": "شارع 13 غربي 50", "pipe_mm": 50, "limit": 8.67, "flow": 7.57, "orig_flow": 7.57, "solo_exceeds": false}, {"name": "L305", "ctrl": 30, "line": "سلم البحر", "source": "كلوه شارع 13 50غربي", "pipe_mm": 50, "limit": 8.67, "flow": 7.53, "orig_flow": 7.53, "solo_exceeds": false}, {"name": "T9", "ctrl": 39, "line": "شارع 12", "source": "شارع 12 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 7.5, "orig_flow": 7.5, "solo_exceeds": false}, {"name": "G28", "ctrl": 1, "line": "السور", "source": "غربي امام اللجون  75", "pipe_mm": 75, "limit": 19.5, "flow": 7.15, "orig_flow": 7.15, "solo_exceeds": false}, {"name": "L310", "ctrl": 34, "line": "شارع 12", "source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "flow": 7.08, "orig_flow": 7.08, "solo_exceeds": false}]}], "sources": [{"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 12.13, "exceeds": false}, {"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 11.4, "exceeds": false}, {"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 7.6, "exceeds": false}, {"source": "شارع 13 غربي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 7.57, "exceeds": false}, {"source": "كلوه شارع 13 50غربي", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 7.53, "exceeds": false}, {"source": "شارع 12 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 7.5, "exceeds": false}, {"source": "غربي امام اللجون  75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 7.15, "exceeds": false}, {"source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 7.08, "exceeds": false}], "lines": {"اللجون": 12.13, "سلم البحر": 18.93, "شارع 14": 0.0, "شارع 13": 15.17, "شارع 12": 14.58, "شارع 11": 0.0, "السور": 7.15}, "solo_alerts": [], "src_alerts": []}, {"prog_no": 8, "name": "Program 8", "start_min": 601, "end_min": 611, "start_label": "10:01 ص", "end_label": "10:11 ص", "valve_count": 8, "total_flow": 59.86, "water_cycle": 9.98, "max_line_flow": 25.64, "line_safe": true, "blocks": [{"block_no": 8, "block_code": "Block 08", "valve_count": 8, "flow": 59.86, "valves": [{"name": "G158", "ctrl": 58, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 11.15, "orig_flow": 11.15, "solo_exceeds": false}, {"name": "L81", "ctrl": 65, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 8.2, "orig_flow": 8.2, "solo_exceeds": false}, {"name": "L95", "ctrl": 80, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 6.97, "orig_flow": 6.97, "solo_exceeds": false}, {"name": "L96", "ctrl": 79, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 6.97, "orig_flow": 6.97, "solo_exceeds": false}, {"name": "L309", "ctrl": 37, "line": "شارع 12", "source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "flow": 6.9, "orig_flow": 6.9, "solo_exceeds": false}, {"name": "DR29", "ctrl": 8, "line": "شارع 14", "source": "كلوه 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "flow": 6.723, "orig_flow": 6.723, "solo_exceeds": false}, {"name": "SP13", "ctrl": 10, "line": "شارع 14", "source": "شارع 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "flow": 6.66, "orig_flow": 6.66, "solo_exceeds": false}, {"name": "SP11", "ctrl": 76, "line": "اللجون", "source": "75سلم اللجون", "pipe_mm": 75, "limit": 19.5, "flow": 6.29, "orig_flow": 6.29, "solo_exceeds": false}]}], "sources": [{"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 19.35, "exceeds": false}, {"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 13.94, "exceeds": false}, {"source": "75 نص شارع 12", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 6.9, "exceeds": false}, {"source": "كلوه 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 6.72, "exceeds": false}, {"source": "شارع 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 6.66, "exceeds": false}, {"source": "75سلم اللجون", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 6.29, "exceeds": false}], "lines": {"اللجون": 25.64, "سلم البحر": 13.94, "شارع 14": 13.38, "شارع 13": 0.0, "شارع 12": 6.9, "شارع 11": 0.0, "السور": 0.0}, "solo_alerts": [], "src_alerts": []}, {"prog_no": 9, "name": "Program 9", "start_min": 614, "end_min": 624, "start_label": "10:14 ص", "end_label": "10:24 ص", "valve_count": 8, "total_flow": 56.23, "water_cycle": 9.37, "max_line_flow": 24.5, "line_safe": true, "blocks": [{"block_no": 9, "block_code": "Block 09", "valve_count": 8, "flow": 56.23, "valves": [{"name": "L86", "ctrl": 62, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 10.46, "orig_flow": 10.46, "solo_exceeds": false}, {"name": "L87", "ctrl": 63, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 9.01, "orig_flow": 9.01, "solo_exceeds": false}, {"name": "L94", "ctrl": 89, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 6.7, "orig_flow": 6.7, "solo_exceeds": false}, {"name": "SP6", "ctrl": 7, "line": "شارع 14", "source": "كلوه 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "flow": 6.66, "orig_flow": 6.66, "solo_exceeds": false}, {"name": "L322", "ctrl": 20, "line": "شارع 13", "source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 6.2, "orig_flow": 6.2, "solo_exceeds": false}, {"name": "L306", "ctrl": 50, "line": "شارع 11", "source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "flow": 6.1, "orig_flow": 6.1, "solo_exceeds": false}, {"name": "L93", "ctrl": 90, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 6.07, "orig_flow": 6.07, "solo_exceeds": false}, {"name": "T6", "ctrl": 72, "line": "اللجون", "source": "75 اللجون الاول", "pipe_mm": 75, "limit": 19.5, "flow": 5.03, "orig_flow": 5.03, "solo_exceeds": false}]}], "sources": [{"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 19.47, "exceeds": false}, {"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 12.77, "exceeds": false}, {"source": "كلوه 14 غربي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 6.66, "exceeds": false}, {"source": "شارع 13ممر 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 6.2, "exceeds": false}, {"source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 6.1, "exceeds": false}, {"source": "75 اللجون الاول", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 5.03, "exceeds": false}], "lines": {"اللجون": 24.5, "سلم البحر": 12.77, "شارع 14": 6.66, "شارع 13": 6.2, "شارع 12": 0.0, "شارع 11": 6.1, "السور": 0.0}, "solo_alerts": [], "src_alerts": []}, {"prog_no": 10, "name": "Program 10", "start_min": 627, "end_min": 637, "start_label": "10:27 ص", "end_label": "10:37 ص", "valve_count": 8, "total_flow": 43.84, "water_cycle": 7.31, "max_line_flow": 17.2, "line_safe": true, "blocks": [{"block_no": 10, "block_code": "Block 10", "valve_count": 8, "flow": 43.84, "valves": [{"name": "DR", "ctrl": 70, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 10.3, "orig_flow": 10.3, "solo_exceeds": false}, {"name": "L82", "ctrl": 64, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 6.9, "orig_flow": 6.9, "solo_exceeds": false}, {"name": "T30", "ctrl": 2, "line": "السور", "source": "غربي امام اللجون  75", "pipe_mm": 75, "limit": 19.5, "flow": 4.67, "orig_flow": 4.67, "solo_exceeds": false}, {"name": "T", "ctrl": 93, "line": "سلم البحر", "source": "75 اخر شارع البحر", "pipe_mm": 75, "limit": 19.5, "flow": 4.53, "orig_flow": 4.53, "solo_exceeds": false}, {"name": "T8", "ctrl": 47, "line": "شارع 11", "source": "نص 11 75", "pipe_mm": 75, "limit": 19.5, "flow": 4.46, "orig_flow": 4.46, "solo_exceeds": false}, {"name": "T", "ctrl": 91, "line": "سلم البحر", "source": "75 اخر شارع البحر", "pipe_mm": 75, "limit": 19.5, "flow": 4.36, "orig_flow": 4.36, "solo_exceeds": false}, {"name": "T", "ctrl": 14, "line": "شارع 14", "source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 4.32, "orig_flow": 4.32, "solo_exceeds": false}, {"name": "G29", "ctrl": 3, "line": "السور", "source": "غربي امام اللجون  75", "pipe_mm": 75, "limit": 19.5, "flow": 4.3, "orig_flow": 4.3, "solo_exceeds": false}]}], "sources": [{"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 17.2, "exceeds": false}, {"source": "غربي امام اللجون  75", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 8.97, "exceeds": false}, {"source": "75 اخر شارع البحر", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 8.89, "exceeds": false}, {"source": "نص 11 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 4.46, "exceeds": false}, {"source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 4.32, "exceeds": false}], "lines": {"اللجون": 17.2, "سلم البحر": 8.89, "شارع 14": 4.32, "شارع 13": 0.0, "شارع 12": 0.0, "شارع 11": 4.46, "السور": 8.97}, "solo_alerts": [], "src_alerts": []}, {"prog_no": 11, "name": "Program 11", "start_min": 640, "end_min": 650, "start_label": "10:40 ص", "end_label": "10:50 ص", "valve_count": 8, "total_flow": 46.05, "water_cycle": 7.67, "max_line_flow": 18.65, "line_safe": true, "blocks": [{"block_no": 11, "block_code": "Block 11", "valve_count": 8, "flow": 46.05, "valves": [{"name": "DR", "ctrl": 56, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 9.4, "orig_flow": 9.4, "solo_exceeds": false}, {"name": "DR", "ctrl": 61, "line": "اللجون", "source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "flow": 9.25, "orig_flow": 9.25, "solo_exceeds": false}, {"name": "G30", "ctrl": 4, "line": "السور", "source": "غربي امام 14 75", "pipe_mm": 75, "limit": 19.5, "flow": 4.3, "orig_flow": 4.3, "solo_exceeds": false}, {"name": "SP53", "ctrl": 18, "line": "شارع 14", "source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 4.26, "orig_flow": 4.26, "solo_exceeds": false}, {"name": "SP 5", "ctrl": 12, "line": "شارع 14", "source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "flow": 4.16, "orig_flow": 4.16, "solo_exceeds": false}, {"name": "L303", "ctrl": 43, "line": "سلم البحر", "source": "كلوه شارع 12 شرقي 50", "pipe_mm": 50, "limit": 8.67, "flow": 3.6, "orig_flow": 3.6, "solo_exceeds": false}, {"name": "L30", "ctrl": 44, "line": "شارع 11", "source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "flow": 7.72, "orig_flow": 7.72, "solo_exceeds": false}, {"name": "E21", "ctrl": 84, "line": "سلم البحر", "source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "flow": 3.36, "orig_flow": 3.36, "solo_exceeds": false}]}], "sources": [{"source": "75 اللجون التاني", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 18.65, "exceeds": false}, {"source": "شارع 14 شرقي 75", "pipe_mm": 75, "limit": 19.5, "count": 2, "flow": 8.42, "exceeds": false}, {"source": "اول شارع 11 غربي 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 7.72, "exceeds": false}, {"source": "غربي امام 14 75", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 4.3, "exceeds": false}, {"source": "كلوه شارع 12 شرقي 50", "pipe_mm": 50, "limit": 8.67, "count": 1, "flow": 3.6, "exceeds": false}, {"source": "75 البحر", "pipe_mm": 75, "limit": 19.5, "count": 1, "flow": 3.36, "exceeds": false}], "lines": {"اللجون": 18.65, "سلم البحر": 6.96, "شارع 14": 8.42, "شارع 13": 0.0, "شارع 12": 0.0, "شارع 11": 7.72, "السور": 4.3}, "solo_alerts": [], "src_alerts": []}];
+const MAIN_LINES = ["اللجون", "سلم البحر", "شارع 14", "شارع 13", "شارع 12", "شارع 11", "السور"];
+const STORAGE_KEY = "hunter_acc2_v6_programs_v1";
+
+let PROGRAMS = loadPrograms();
+let activeIdx = 0;
+let timer = null;
+
+function cloneDefault() {
+  return JSON.parse(JSON.stringify(DEFAULT_PROGRAMS));
+}
+
+function loadPrograms() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return cloneDefault();
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length === 11) return parsed;
+    return cloneDefault();
+  } catch (e) {
+    return cloneDefault();
+  }
+}
+
+function savePrograms() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(PROGRAMS)); } catch (e) {}
+}
+
+function countEdits() {
+  let edits = 0;
+  PROGRAMS.forEach(p => p.blocks.forEach(b => b.valves.forEach(v => {
+    if (Math.abs(Number(v.flow) - Number(v.orig_flow)) > 1e-6) edits++;
+  })));
+  return edits;
+}
+
+function recalcProgram(prog) {
+  const srcMap = new Map();
+  const lineMap = {};
+  MAIN_LINES.forEach(ln => { lineMap[ln] = 0; });
+  const soloAlerts = [];
+  let totalFlow = 0;
+
+  prog.blocks.forEach(b => {
+    let bFlow = 0;
+    b.valves.forEach(v => {
+      const f = Number(v.flow) || 0;
+      v.solo_exceeds = f > Number(v.limit) + 1e-6;
+      if (v.solo_exceeds) {
+        soloAlerts.push({ name: v.name, ctrl: v.ctrl, source: v.source, flow: Number(f.toFixed(2)), limit: Number(v.limit) });
+      }
+      bFlow += f;
+      totalFlow += f;
+      if (!lineMap.hasOwnProperty(v.line)) lineMap[v.line] = 0;
+      lineMap[v.line] += f;
+
+      if (!srcMap.has(v.source)) {
+        srcMap.set(v.source, { source: v.source, pipe_mm: v.pipe_mm, limit: Number(v.limit), count: 0, flow: 0, exceeds: false });
+      }
+      const sObj = srcMap.get(v.source);
+      sObj.count += 1;
+      sObj.flow += f;
+    });
+    b.flow = Number(bFlow.toFixed(2));
+  });
+
+  const sources = Array.from(srcMap.values()).map(s => {
+    const flowR = Number(s.flow.toFixed(2));
+    return { ...s, flow: flowR, exceeds: flowR > s.limit + 1e-6 };
+  }).sort((a, b) => (Number(b.exceeds) - Number(a.exceeds)) || (b.flow - a.flow));
+
+  const linesRounded = {};
+  let maxLine = 0;
+  Object.keys(lineMap).forEach(k => {
+    const valR = Number(lineMap[k].toFixed(2));
+    linesRounded[k] = valR;
+    if (valR > maxLine) maxLine = valR;
+  });
+
+  prog.total_flow = Number(totalFlow.toFixed(2));
+  prog.lines = linesRounded;
+  prog.max_line_flow = Number(maxLine.toFixed(2));
+  prog.line_safe = maxLine <= 81.40 + 1e-6;
+  prog.sources = sources;
+  prog.solo_alerts = soloAlerts;
+  prog.src_alerts = sources.filter(s => s.exceeds);
+}
+
+function recalcAll() {
+  PROGRAMS.forEach(recalcProgram);
+}
+
+function getTotalFlowAll() {
+  let sum = 0;
+  PROGRAMS.forEach(p => { sum += Number(p.total_flow) || 0; });
+  return Number(sum.toFixed(2));
+}
+
+function formatTime12(totalMins) {
+  const m = ((totalMins % 1440) + 1440) % 1440;
+  const h24 = Math.floor(m / 60);
+  const mm = m % 60;
+  const ampm = h24 < 12 ? "ص" : "م";
+  const h12 = (h24 % 12) === 0 ? 12 : (h24 % 12);
+  return `${String(h12).padStart(2,"0")}:${String(mm).padStart(2,"0")} ${ampm}`;
+}
+
+function getScheduleParams() {
+  const tVal = document.getElementById("startTimeInput").value || "08:30";
+  const [hh, mm] = tVal.split(":").map(Number);
+  const startBase = (isNaN(hh) ? 8 : hh) * 60 + (isNaN(mm) ? 30 : mm);
+  const runMin = Math.max(1, Number(document.getElementById("runMinInput").value) || 10);
+  const gapMin = Math.max(0, Number(document.getElementById("gapMinInput").value) || 0);
+  return { startBase, runMin, gapMin };
+}
+
+function editValveFlow(progIdx, blockNo, ctrlNo) {
+  const prog = PROGRAMS[progIdx];
+  const blk = prog.blocks.find(b => b.block_no === blockNo);
+  const valve = blk?.valves.find(v => v.ctrl === ctrlNo);
+  if (!valve) return;
+
+  const ans = prompt(
+    `تعديل تصرف المحبس: ${valve.name} (#${valve.ctrl})\nالمصدر: ${valve.source} (الحد: ${valve.limit} م³/س)\nالتصرف الأصلي: ${valve.orig_flow} م³/س | الحالي: ${valve.flow} م³/س\nاكتب التصرف الجديد (أو اتركه فارغاً لاستعادة الأصلي):`,
+    valve.flow
+  );
+  if (ans === null) return;
+  const trimmed = ans.trim();
+  if (trimmed === "") {
+    valve.flow = Number(valve.orig_flow);
+  } else {
+    const nextVal = Number(trimmed);
+    if (Number.isNaN(nextVal) || nextVal < 0) {
+      alert("من فضلك أدخل رقماً صحيحاً موجباً.");
+      return;
+    }
+    valve.flow = Number(nextVal.toFixed(2));
+  }
+  recalcProgram(prog);
+  savePrograms();
+  renderAll();
+}
+
+function renderAll() {
+  const { startBase, runMin, gapMin } = getScheduleParams();
+  const totalFlowAll = getTotalFlowAll();
+  const dailyWater = totalFlowAll * (runMin / 60);
+
+  document.getElementById("kpiTotalFlow").textContent = totalFlowAll.toFixed(2);
+  document.getElementById("kpiDaily").textContent = dailyWater.toFixed(2);
+  document.getElementById("kpiWeekly").textContent = (dailyWater * 7).toFixed(2);
+  document.getElementById("kpiMonthly").textContent = (dailyWater * 30).toFixed(2);
+
+  const editsCount = countEdits();
+  const editsPill = document.getElementById("editsCounterPill");
+  editsPill.textContent = `${editsCount} تعديلات محفوظة`;
+  editsPill.className = "pill " + (editsCount > 0 ? "warn" : "safe");
+
+  const lastEnd = startBase + PROGRAMS.length * runMin + (PROGRAMS.length - 1) * gapMin;
+  document.getElementById("kpiWindow").textContent = `${formatTime12(startBase)} - ${formatTime12(lastEnd)}`;
+
+  const sel = document.getElementById("progSelect");
+  sel.innerHTML = PROGRAMS.map((p, i) => `<option value="${i}" ${i===activeIdx?"selected":""}>${p.name} (${p.valve_count} محابس)</option>`).join("");
+
+  const gantt = document.getElementById("ganttList");
+  gantt.innerHTML = PROGRAMS.map((p, i) => {
+    const s = startBase + i * (runMin + gapMin);
+    const e = s + runMin;
+    return `<div class="gantt-item ${i===activeIdx?"active":""}" onclick="selectProg(${i})">
+      <div class="p-name">${p.name}</div>
+      <div class="p-time">${formatTime12(s)} - ${formatTime12(e)}</div>
+      <div class="p-meta">${p.valve_count} محابس • ${p.total_flow.toFixed(1)} م³/س</div>
+    </div>`;
+  }).join("");
+
+  const prog = PROGRAMS[activeIdx];
+  const pStart = startBase + activeIdx * (runMin + gapMin);
+  const pEnd = pStart + runMin;
+  const pWater = prog.total_flow * (runMin / 60);
+
+  const hasSrcExceed = prog.src_alerts.length > 0;
+  const hasSoloExceed = prog.solo_alerts.length > 0;
+  const isSafeLine = prog.line_safe && !hasSrcExceed;
+
+  const statusPill = document.getElementById("progStatusPill");
+  statusPill.className = "pill " + (isSafeLine ? "safe" : "err");
+  statusPill.textContent = isSafeLine ? "الخطوط والمصادر آمنة (SAFE)" : "يوجد تجاوز (EXCEEDS)";
+
+  const blockLabels = prog.blocks.map(b => `${b.block_code} (${b.valve_count})`).join(" • ");
+  document.getElementById("progHeaderPills").innerHTML = `
+    <span class="pill dark">${prog.name}</span>
+    <span class="pill">${blockLabels}</span>
+    <span class="pill">${formatTime12(pStart)} – ${formatTime12(pEnd)}</span>
+  `;
+
+  document.getElementById("progMetrics").innerHTML = `
+    <div class="pm"><div class="k">المحابس النشطة</div><div class="v">${prog.valve_count}</div></div>
+    <div class="pm"><div class="k">التصرف الإجمالي</div><div class="v">${prog.total_flow.toFixed(2)} م³/س</div></div>
+    <div class="pm"><div class="k">المياه للدورة (${runMin} د)</div><div class="v">${pWater.toFixed(2)} م³</div></div>
+    <div class="pm"><div class="k">أعلى حمل خط رئيسي</div><div class="v">${prog.max_line_flow.toFixed(2)} / 81.40</div></div>
+  `;
+
+  const alertBox = document.getElementById("progAlertBox");
+  if (hasSrcExceed) {
+    const names = prog.src_alerts.map(s => `${s.source} (${s.flow.toFixed(2)} / ${s.limit.toFixed(2)})`).join("، ");
+    alertBox.className = "alert-box alert-err";
+    alertBox.textContent = `تجاوز في المصادر الفرعية ضمن هذا البرنامج: ${names}`;
+  } else if (hasSoloExceed) {
+    const names = prog.solo_alerts.map(v => `${v.name} #${v.ctrl} (${v.flow.toFixed(2)} م³/س)`).join("، ");
+    alertBox.className = "alert-box alert-warn";
+    alertBox.textContent = `تنبيه محبس فردي أعلى من حد القطر: ${names}`;
+  } else {
+    alertBox.className = "alert-box alert-safe";
+    alertBox.textContent = "لا توجد تحذيرات فردية أو تجاوزات في المصادر الفرعية ضمن هذا البرنامج.";
+  }
+
+  const allValves = [];
+  prog.blocks.forEach(b => b.valves.forEach(v => allValves.push({ ...v, block_code: b.block_code, block_no: b.block_no })));
+  document.getElementById("valvesTbody").innerHTML = allValves.map(v => {
+    const isEdited = Math.abs(Number(v.flow) - Number(v.orig_flow)) > 1e-6;
+    const rowCls = v.solo_exceeds ? "solo-over" : "";
+    return `<tr class="${rowCls}">
+      <td>${v.block_code}</td>
+      <td><b>${v.name}</b>${isEdited ? '<span class="edited-tag">معدّل</span>' : ''}</td>
+      <td>#${v.ctrl}</td>
+      <td>${v.line}</td>
+      <td style="text-align:right">${v.source}</td>
+      <td>${v.pipe_mm} مم</td>
+      <td><b>${Number(v.flow).toFixed(2)}</b></td>
+      <td><button class="btn-edit" onclick="editValveFlow(${activeIdx}, ${v.block_no}, ${v.ctrl})">تعديل</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("sourcesList").innerHTML = prog.sources.map(s => {
+    const pct = Math.min(100, (s.flow / s.limit) * 100);
+    return `<div class="src-card">
+      <div class="src-head">
+        <div>
+          <div class="src-name">${s.source}</div>
+          <div style="font-size:12px;color:#64748b">قطر ${s.pipe_mm} مم • ${s.count} محابس نشطة • الحد: ${s.limit.toFixed(2)} م³/س</div>
+        </div>
+        <div style="text-align:left">
+          <span class="pill ${s.exceeds ? "err" : "safe"}">${s.exceeds ? "EXCEEDS" : "SAFE"}</span>
+          <div style="font-weight:800;margin-top:3px">${s.flow.toFixed(2)} م³/س</div>
+        </div>
+      </div>
+      <div class="bar-bg"><div class="bar-fill ${s.exceeds ? "over" : ""}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("heatmapTbody").innerHTML = PROGRAMS.map((p, i) => {
+    const cells = MAIN_LINES.map(ln => {
+      const val = p.lines[ln] || 0;
+      const cls = val > 81.4 ? "hm-err" : "";
+      return `<td class="${cls}">${val > 0 ? val.toFixed(2) : "—"}</td>`;
+    }).join("");
+    const safe = p.max_line_flow <= 81.4;
+    return `<tr class="${i===activeIdx?"hm-row-active":""}" onclick="selectProg(${i})" style="cursor:pointer">
+      <td><b>${p.name}</b></td>
+      ${cells}
+      <td><b>${p.max_line_flow.toFixed(2)}</b></td>
+      <td><span class="pill ${safe?"safe":"err"}">${safe?"SAFE":"EXCEEDS"}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function selectProg(idx) {
+  activeIdx = idx;
+  renderAll();
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  downloadFile("hunter_acc2_v6_updated.json", JSON.stringify(PROGRAMS, null, 2), "application/json;charset=utf-8");
+});
+
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  const rows = [["البرنامج","البلوك","المحبس","الديكور","الخط الرئيسي","المصدر الفرعي","التصرف الأصلي (K)","تعديل التصرف (L)","التصرف المعتمد (M)"]];
+  PROGRAMS.forEach(p => p.blocks.forEach(b => b.valves.forEach(v => {
+    const isEd = Math.abs(Number(v.flow) - Number(v.orig_flow)) > 1e-6;
+    rows.push([p.name, b.block_code, v.name, v.ctrl, v.line, v.source, Number(v.orig_flow).toFixed(2), isEd ? Number(v.flow).toFixed(2) : "", Number(v.flow).toFixed(2)]);
+  })));
+  const csv = "\uFEFF" + rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+  downloadFile("hunter_acc2_v6_overrides_col_L.csv", csv, "text/csv;charset=utf-8");
+});
+
+document.getElementById("restoreFlowsBtn").addEventListener("click", () => {
+  if (!confirm("هل تريد استعادة جميع التصرفات الأصلية وحذف التعديلات المحفوظة؟")) return;
+  PROGRAMS = cloneDefault();
+  recalcAll();
+  savePrograms();
+  renderAll();
+});
+
+document.getElementById("progSelect").addEventListener("change", e => selectProg(Number(e.target.value)));
+document.getElementById("startTimeInput").addEventListener("change", renderAll);
+document.getElementById("runMinInput").addEventListener("input", renderAll);
+document.getElementById("gapMinInput").addEventListener("input", renderAll);
+document.getElementById("prevBtn").addEventListener("click", () => selectProg((activeIdx - 1 + PROGRAMS.length) % PROGRAMS.length));
+document.getElementById("nextBtn").addEventListener("click", () => selectProg((activeIdx + 1) % PROGRAMS.length));
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("playBtn").textContent = "▶ تشغيل المحاكاة";
+}
+
+document.getElementById("playBtn").addEventListener("click", () => {
+  if (timer) { stopPlay(); return; }
+  document.getElementById("playBtn").textContent = "⏸ إيقاف مؤقت";
+  timer = setInterval(() => {
+    activeIdx = (activeIdx + 1) % PROGRAMS.length;
+    renderAll();
+  }, 1800);
+});
+
+recalcAll();
+renderAll();
+</script>
+</body>
+</html>
